@@ -1,10 +1,10 @@
-const express = require('express');
+const express = require("express");
 const router = express.Router();
 
 const Listing = require("../models/listing");
 const ExpressError = require("../utils/ExpressError.js");
 const wrapAsync = require("../utils/wrapAsync.js");
-const { listingSchema} = require("../schema.js");
+const { listingSchema } = require("../schema.js");
 
 //server side schema validation function for listings
 const validateListing = (req, res, next) => {
@@ -26,7 +26,7 @@ router.get(
   }),
 );
 
-//new route
+//get new route
 router.get("/new", (req, res) => {
   res.render("listings/new");
 });
@@ -38,7 +38,8 @@ router.get(
     const { id } = req.params;
     const listing = await Listing.findById(id).populate("reviews");
     if (!listing) {
-      throw new ExpressError(404, "Listing not found");
+      req.flash("error", "Listing not found!");
+      return res.redirect("/listings");
     }
     res.render("listings/show.ejs", { listing });
   }),
@@ -59,6 +60,7 @@ router.post(
       country,
     });
     await newListing.save();
+    req.flash("success", "New listing created successfully!"); //flashh msg
     res.redirect("/listings");
   }),
 );
@@ -69,6 +71,10 @@ router.get(
   wrapAsync(async (req, res) => {
     const { id } = req.params;
     const listing = await Listing.findById(id);
+    if (!listing) {
+      req.flash("error", "Listing doesn't exist!");
+      return res.redirect("/listings");
+    }
     res.render("listings/edit.ejs", { listing });
   }),
 );
@@ -79,6 +85,7 @@ router.put(
   wrapAsync(async (req, res) => {
     const { id } = req.params;
     await Listing.findByIdAndUpdate(id, req.body);
+    req.flash("success", "Listing updated successfully!");
     res.redirect(`/listings/${id}`);
   }),
 );
@@ -90,6 +97,7 @@ router.delete(
     const { id } = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);
     console.log(deletedListing);
+    req.flash("success", "Listing deleted successfully!");
     res.redirect("/listings");
   }),
 );

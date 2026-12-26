@@ -1,0 +1,111 @@
+<% layout('/layouts/boilerplate') %>
+
+<div class="signup-wrapper">
+    <div class="signup-card">
+
+        <div class="signup-header">
+            <div class="signup-icon">
+                <i class="bi bi-person-circle"></i>
+            </div>
+
+            <h2>Welcome back</h2>
+            <p>Your next adventure awaits.</p>
+        </div>
+
+        <form action="/login" method="POST"
+              class="needs-validation" novalidate>
+
+            <!-- Username -->
+            <div class="mb-3">
+                <label for="username" class="form-label">
+                    Username
+                </label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-person"></i>
+                    </span>
+
+                    <input type="text"
+                           name="username"
+                           id="username"
+                           class="form-control"
+                           placeholder="Enter your username"
+                           autocomplete="username"
+                           required>
+
+                    <div class="invalid-feedback">
+                        Please enter your username.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Password -->
+            <div class="mb-4">
+                <label for="password" class="form-label">
+                    Password
+                </label>
+
+                <div class="input-group">
+                    <span class="input-group-text">
+                        <i class="bi bi-lock"></i>
+                    </span>
+
+                    <input type="password"
+                           name="password"
+                           id="password"
+                           class="form-control"
+                           placeholder="Enter your password"
+                           autocomplete="current-password"
+                           required>
+
+                    <button class="btn password-toggle"
+                            type="button"
+                            id="togglePassword"
+                            aria-label="Show password">
+                        <i class="bi bi-eye"></i>
+                    </button>
+
+                    <div class="invalid-feedback">
+                        Please enter your password.
+                    </div>
+                </div>
+            </div>
+
+            <!-- Login Button -->
+            <button type="submit" class="signup-btn">
+                Log in
+                <i class="bi bi-arrow-right ms-2"></i>
+            </button>
+
+        </form>
+
+        <div class="signup-divider"></div>
+
+        <div class="signup-footer">
+            Don't have an account?
+            <a href="/signup">Sign up</a>
+        </div>
+
+    </div>
+</div>
+
+<script>
+    const password = document.getElementById("password");
+    const toggle = document.getElementById("togglePassword");
+
+    toggle.addEventListener("click", () => {
+        const hidden = password.type === "password";
+
+        password.type = hidden ? "text" : "password";
+
+        toggle.innerHTML = hidden
+            ? '<i class="bi bi-eye-slash"></i>'
+            : '<i class="bi bi-eye"></i>';
+
+        toggle.setAttribute(
+            "aria-label",
+            hidden ? "Hide password" : "Show password"
+        );
+    });
+</script>
