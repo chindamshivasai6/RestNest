@@ -2,24 +2,11 @@ const express = require("express");
 const router = express.Router();
 
 const Listing = require("../models/listing");
-const ExpressError = require("../utils/ExpressError.js");
 const wrapAsync = require("../utils/wrapAsync.js");
-const { listingSchema } = require("../schema.js");
 
-const { isLoggedIn } = require("../middleware.js");
+const { isLoggedIn, isOwner, validateListing } = require("../middleware.js");
 
-//server side schema validation function for listings
-const validateListing = (req, res, next) => {
-  let { error } = listingSchema.validate(req.body);
-  if (error) {
-    let errMsg = error.details.map((el) => el.message).join(",");
-    throw new ExpressError(400, errMsg);
-  } else {
-    next();
-  }
-};
-
-//index route
+// Index route
 router.get(
   "/",
   wrapAsync(async (req, res) => {
@@ -28,31 +15,44 @@ router.get(
   }),
 );
 
-//get new route
+// Get new route
 router.get("/new", isLoggedIn, (req, res) => {
   res.render("listings/new");
 });
 
-//show route
+// Show route
 router.get(
   "/:id",
   wrapAsync(async (req, res) => {
     const { id } = req.params;
-    const listing = await Listing.findById(id).populate("reviews");
+
+    const listing = await Listing.findById(id)
+      .populate({
+        path: "reviews",
+        populate: {
+          path: "author",
+          select: "username",
+        },
+      })
+      .populate("owner", "username");
+
     if (!listing) {
       req.flash("error", "Listing not found!");
       return res.redirect("/listings");
     }
+
     res.render("listings/show.ejs", { listing });
   }),
 );
 
-//create route
+// Create route
 router.post(
   "/",
+  isLoggedIn,
   validateListing,
   wrapAsync(async (req, res) => {
     const { title, description, image, price, location, country } = req.body;
+
     const newListing = new Listing({
       title,
       description,
@@ -61,45 +61,66 @@ router.post(
       location,
       country,
     });
+
+    newListing.owner = req.user._id;
+
     await newListing.save();
-    req.flash("success", "New listing created successfully!"); //flashh msg
+
+    req.flash("success", "New listing created successfully!");
     res.redirect("/listings");
   }),
 );
 
-//edit route-
+// Edit route
 router.get(
-  "/:id/edit",isLoggedIn,
+  "/:id/edit",
+  isLoggedIn,
+  wrapAsync(isOwner),
   wrapAsync(async (req, res) => {
     const { id } = req.params;
     const listing = await Listing.findById(id);
+
     if (!listing) {
       req.flash("error", "Listing doesn't exist!");
       return res.redirect("/listings");
     }
+
     res.render("listings/edit.ejs", { listing });
   }),
 );
-//update route- req from edit comes to update
+
+// Update route
 router.put(
-  "/:id", isLoggedIn,
+  "/:id",
+  isLoggedIn,
+  wrapAsync(isOwner),
   validateListing,
   wrapAsync(async (req, res) => {
     const { id } = req.params;
-    await Listing.findByIdAndUpdate(id, req.body);
+
+    const { title, description, image, price, location, country } = req.body;
+
+    await Listing.findByIdAndUpdate(
+      id,
+      { title, description, image, price, location, country },
+      { runValidators: true },
+    );
+
     req.flash("success", "Listing updated successfully!");
     res.redirect(`/listings/${id}`);
   }),
 );
 
-//delete or destroy route
+// Delete route
 router.delete(
   "/:id",
   isLoggedIn,
+  wrapAsync(isOwner),
   wrapAsync(async (req, res) => {
     const { id } = req.params;
-    let deletedListing = await Listing.findByIdAndDelete(id);
-    console.log(deletedListing);
+
+    await Listing.findByIdAndDelete(id);
+
     req.flash("success", "Listing deleted successfully!");
     res.redirect("/listings");
   }),

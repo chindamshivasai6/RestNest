@@ -1,145 +1,575 @@
 <% layout('/layouts/boilerplate') -%>
 
-<div class="row mt-3 mb-5">
-  <div class="col-12 col-md-8 offset-md-2">
-    <h3 class="mb-3"><%= listing.title %></h3>
+<%
+  const reviews = listing.reviews || [];
+  
+  const averageRating = reviews.length
+    ? (reviews.reduce((sum, review) => sum + review.rating, 0) / reviews.length).toFixed(1)
+    : null;
+    const isListingOwner =
+  currUser &&
+  listing.owner &&
+  listing.owner._id.equals(currUser._id);
 
+const hasReviewed =
+  currUser &&
+  reviews.some(
+    (review) =>
+      review.author &&
+      review.author._id.equals(currUser._id)
+  );
+%>
+
+<div class="row mt-3 mb-5 property-detail-page">
+  <div class="col-12 col-lg-10 offset-lg-1 property-detail-content">
+
+    <!-- Property Title -->
+    <h3 class="listing-title mb-3">
+      <%= listing.title %>
+    </h3>
+
+    <!-- Property Card -->
     <div class="card show-card mb-3">
+
       <img
         src="<%= listing.image && listing.image.url ? listing.image.url : listing.image %>"
         class="card-img-top show-img"
         alt="<%= listing.title %>"
       />
+
       <div class="card-body">
-        <p class="card-text mt-2"><%= listing.description %></p>
-        <p class="card-text">
-          <b>&#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %></b>
-          / night
+
+        <!-- Property Owner -->
+        <% if (listing.owner && listing.owner.username) { %>
+
+          <div class="listing-host">
+
+            <div class="host-avatar">
+              <%= listing.owner.username.charAt(0).toUpperCase() %>
+            </div>
+
+            <div class="host-info">
+              <h6 class="host-name">
+                Hosted by <%= listing.owner.username %>
+              </h6>
+
+              <span class="host-label">Property host</span>
+            </div>
+
+            <% if (currUser && listing.owner._id.equals(currUser._id)) { %>
+
+              <span class="owner-badge">
+                <i class="fa-solid fa-house"></i>
+                Your listing
+              </span>
+
+            <% } %>
+
+          </div>
+
+          <hr class="host-divider" />
+
+        <% } %>
+
+        <!-- Property Description -->
+        <div class="listing-description">
+          <h5 class="mb-2">About this place</h5>
+
+          <p class="card-text">
+            <%= listing.description %>
+          </p>
+        </div>
+
+        <!-- Property Price -->
+        <p class="card-text listing-price">
+          <b>
+            &#8377;<%= listing.price ? listing.price.toLocaleString("en-IN") : "0" %>
+          </b>
+          <span class="text-muted">/ night</span>
         </p>
-        <p class="card-text text-muted">
+
+        <!-- Property Location -->
+        <p class="card-text text-muted listing-location">
+          <i class="fa-solid fa-location-dot"></i>
           <%= listing.location %>, <%= listing.country %>
         </p>
+
       </div>
     </div>
 
-    <!-- Action Buttons -->
-    <div class="d-flex gap-2 mb-4">
-      <a href="/listings/<%= listing._id %>/edit" class="btn btn-theme px-4">Edit</a>
-      <form
-        method="POST"
-        action="/listings/<%= listing._id %>?_method=DELETE"
-        class="d-inline"
-      >
-        <button type="submit" class="btn btn-dark px-3">Delete</button>
-      </form>
-      <a href="/listings" class="btn btn-outline-secondary px-3">Back</a>
+    <!-- Listing Action Buttons -->
+    <div class="d-flex flex-wrap gap-2 mb-4">
+
+      <% if (currUser && listing.owner && listing.owner._id.equals(currUser._id)) { %>
+
+        <a
+          href="/listings/<%= listing._id %>/edit"
+          class="btn btn-sm btn-theme"
+        >
+          <i class="fa-solid fa-pen-to-square me-1"></i>
+          Edit
+        </a>
+
+        <form
+          method="POST"
+          action="/listings/<%= listing._id %>?_method=DELETE"
+          class="d-inline"
+          onsubmit="return confirm('Are you sure you want to delete this listing?');"
+        >
+          <button type="submit" class="btn btn-sm btn-outline-danger">
+            <i class="fa-solid fa-trash me-1"></i>
+            Delete
+          </button>
+        </form>
+
+      <% } %>
+
+      <a href="/listings" class="btn btn-sm btn-outline-secondary">
+        <i class="fa-solid fa-arrow-left me-1"></i>
+        Back
+      </a>
+
     </div>
 
-    <hr class="my-4" />
+    <hr class="my-3" />
 
-    <!-- Review Form -->
-    <h4 class="mb-3">Leave a Review</h4>
-    <form
-      action="/listings/<%= listing._id %>/reviews"
-      method="POST"
-      novalidate
-      class="needs-validation mb-4"
-    >
+   <!-- ================= REVIEW FORM ================= -->
+
+<% if (isListingOwner) { %>
+
+  <!-- Property Owner Notice -->
+  <div class="review-login-notice mb-3">
+    <i class="fa-solid fa-circle-info"></i>
+    You cannot review your own property.
+  </div>
+
+<% } else if (hasReviewed) { %>
+
+  <!-- Already Reviewed Notice -->
+  <div class="review-login-notice mb-3">
+    <i class="fa-solid fa-circle-check"></i>
+    You've already reviewed this property. You can edit your review below.
+  </div>
+
+<% } else { %>
+
+  <h4 class="mb-3">Leave a Review</h4>
+
+  <% if (!currUser) { %>
+
+    <div class="review-login-notice mb-3">
+      <i class="fa-solid fa-circle-info"></i>
+      Log in to share your experience with other travellers.
+    </div>
+
+  <% } %>
+
+  <form
+    action="/listings/<%= listing._id %>/reviews"
+    method="POST"
+    novalidate
+    class="needs-validation mb-3"
+  >
+
+    <fieldset <%= !currUser ? "disabled" : "" %>>
+
       <!-- Interactive Star Rating -->
       <div class="mb-3">
+
         <label class="form-label d-block">Rating</label>
+
         <div class="star-rating">
-          <input type="radio" id="star5" name="review[rating]" value="5" />
-          <label for="star5" title="5 stars">&#9733;</label>
 
-          <input type="radio" id="star4" name="review[rating]" value="4" />
-          <label for="star4" title="4 stars">&#9733;</label>
+          <% for (let i = 5; i >= 1; i--) { %>
 
-          <input type="radio" id="star3" name="review[rating]" value="3" />
-          <label for="star3" title="3 stars">&#9733;</label>
+            <input
+              type="radio"
+              id="star<%= i %>"
+              name="review[rating]"
+              value="<%= i %>"
+              <%= i === 1 ? "checked" : "" %>
+              required
+            />
 
-          <input type="radio" id="star2" name="review[rating]" value="2" />
-          <label for="star2" title="2 stars">&#9733;</label>
+            <label for="star<%= i %>" title="<%= i %> stars">
+              &#9733;
+            </label>
 
-          <input
-            type="radio"
-            id="star1"
-            name="review[rating]"
-            value="1"
-            checked
-          />
-          <label for="star1" title="1 star">&#9733;</label>
+          <% } %>
+
         </div>
+
       </div>
 
+      <!-- Review Comment -->
       <div class="mb-3">
-        <label for="comment" class="form-label">Comments</label>
+
+        <label for="comment" class="form-label">
+          Comments
+        </label>
+
         <textarea
           class="form-control"
           name="review[comment]"
           id="comment"
-          rows="4"
+          rows="2"
           placeholder="Share details of your stay..."
           required
         ></textarea>
+
       </div>
 
-      <button type="submit" class="btn btn-dark px-4 py-2">
+    </fieldset>
+
+    <!-- Submit or Login Button -->
+    <% if (currUser) { %>
+
+      <button type="submit" class="btn btn-sm btn-theme">
         Submit Review
       </button>
-    </form>
 
-    <hr class="my-4" />
+    <% } else { %>
 
-    <!-- All Reviews Section -->
+      <button
+        type="submit"
+        class="btn btn-sm btn-theme"
+        formnovalidate
+      >
+        <i class="fa-solid fa-right-to-bracket me-1"></i>
+        Log in to review
+      </button>
+
+    <% } %>
+
+  </form>
+
+<% } %>
+
+<hr class="my-3" />
+
+    <!-- ================= ALL REVIEWS ================= -->
+
     <div class="reviews-section">
-      <h4 class="mb-3">
-        All Reviews 
-        <% if (listing.reviews && listing.reviews.length > 0) { %>
-          <span class="review-count">(<%= listing.reviews.length %>)</span>
-        <% } %>
-      </h4>
 
-      <% if (!listing.reviews || listing.reviews.length === 0) { %>
-        <p class="text-muted">No reviews yet. Be the first to review this place!</p>
+      <!-- Review Summary -->
+      <div class="review-summary mb-3">
+
+        <h4 class="mb-0">Guest Reviews</h4>
+
+        <% if (reviews.length > 0) { %>
+
+          <div class="review-summary-rating">
+
+            <i class="fa-solid fa-star"></i>
+
+            <strong><%= averageRating %></strong>
+
+            <span class="text-muted">
+              · <%= reviews.length %>
+              <%= reviews.length === 1 ? "review" : "reviews" %>
+            </span>
+
+          </div>
+
+        <% } %>
+
+      </div>
+
+      <!-- Empty Reviews -->
+      <% if (reviews.length === 0) { %>
+
+        <div class="empty-reviews">
+
+          <i class="fa-regular fa-comment-dots"></i>
+
+          <p class="mb-1 fw-semibold">No reviews yet</p>
+
+          <span class="text-muted small">
+            Be the first to share your experience!
+          </span>
+
+        </div>
+
       <% } else { %>
-        <div class="row row-cols-1 row-cols-md-2 g-3">
-          <% for(let review of listing.reviews) { %>
+
+        <div class="review-grid">
+
+          <% for (let review of reviews) { %>
+
+            <%
+              const isAuthor = currUser &&
+                review.author &&
+                review.author._id.equals(currUser._id);
+            %>
+
             <div class="col">
-              <div class="card review-card h-100 p-3">
-                <div class="card-body p-0 d-flex flex-column justify-content-between">
-                  <div>
-                    <div class="d-flex align-items-center justify-content-between mb-2">
-                      <div class="d-flex align-items-center gap-2">
-                        <div class="review-avatar">
+
+              <div class="card review-card">
+
+                <div class="card-body">
+
+                  <!-- Review Header -->
+                  <div class="review-header">
+
+                    <!-- Author Information -->
+                    <div class="d-flex align-items-center gap-2">
+
+                      <div class="review-avatar">
+
+                        <% if (review.author && review.author.username) { %>
+
+                          <%= review.author.username.charAt(0).toUpperCase() %>
+
+                        <% } else { %>
+
                           <i class="fa-solid fa-user"></i>
-                        </div>
-                        <span class="fw-semibold small">Guest</span>
-                      </div>
-                      <span class="review-stars">
-                        <% for (let i = 1; i <= 5; i++) { %>
-                          <span class="<%= i <= review.rating ? 'star-filled' : 'star-empty' %>">&#9733;</span>
+
                         <% } %>
-                      </span>
+
+                      </div>
+
+                      <div>
+
+                        <div class="review-author-name">
+
+                          <%= review.author && review.author.username
+                            ? review.author.username
+                            : "Guest" %>
+
+                          <% if (isAuthor) { %>
+
+                            <span class="review-author-badge">
+                              You
+                            </span>
+
+                          <% } %>
+
+                        </div>
+
+                        <% if (review.createdAt) { %>
+
+                          <div class="review-date">
+
+                            <%= new Date(review.createdAt).toLocaleDateString("en-IN", {
+                              day: "numeric",
+                              month: "short",
+                              year: "numeric"
+                            }) %>
+
+                          </div>
+
+                        <% } %>
+
+                      </div>
+
                     </div>
 
-                    <p class="review-text mb-3"><%= review.comment %></p>
+                    <!-- Author-only Edit and Delete Buttons -->
+                    <% if (isAuthor) { %>
+
+                      <div class="review-actions">
+
+                        <!-- Edit Button -->
+                        <button
+                          type="button"
+                          id="edit-btn-<%= review._id %>"
+                          class="btn btn-sm btn-edit-review"
+                          onclick="toggleReviewEdit('<%= review._id %>', true)"
+                          title="Edit review"
+                          aria-label="Edit review"
+                          aria-expanded="false"
+                          aria-controls="edit-review-<%= review._id %>"
+                        >
+                          <i class="fa-solid fa-pen-to-square"></i>
+                        </button>
+
+                        <!-- Delete Button -->
+                        <form
+                          method="POST"
+                          action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
+                          onsubmit="return confirm('Are you sure you want to delete your review?');"
+                        >
+
+                          <button
+                            type="submit"
+                            class="btn btn-sm btn-delete-review"
+                            title="Delete review"
+                            aria-label="Delete review"
+                          >
+                            <i class="fa-regular fa-trash-can"></i>
+                          </button>
+
+                        </form>
+
+                      </div>
+
+                    <% } %>
+
                   </div>
 
-                  <form 
-                    method="POST" 
-                    action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=DELETE"
-                    class="mt-auto"
-                  >
-                    <button class="btn btn-sm btn-delete-review">Delete</button>
-                  </form>
+                  <!-- ================= NORMAL REVIEW ================= -->
+
+                  <div id="view-review-<%= review._id %>">
+
+                    <!-- Review Stars -->
+                    <div class="review-stars mb-1">
+
+                      <% for (let i = 1; i <= 5; i++) { %>
+
+                        <span class="<%= i <= review.rating ? 'star-filled' : 'star-empty' %>">
+                          &#9733;
+                        </span>
+
+                      <% } %>
+
+                    </div>
+
+                    <!-- Review Comment -->
+                    <p class="review-text"><%= review.comment %></p>
+
+                  </div>
+
+                  <!-- ================= EDIT MODE ================= -->
+
+                  <% if (isAuthor) { %>
+
+                    <div
+                      id="edit-review-<%= review._id %>"
+                      class="d-none"
+                    >
+
+                      <form
+                        method="POST"
+                        action="/listings/<%= listing._id %>/reviews/<%= review._id %>?_method=PUT"
+                        class="needs-validation"
+                        novalidate
+                      >
+
+                        <!-- Editable Star Rating -->
+                        <div
+                          class="star-rating mb-2"
+                          role="group"
+                          aria-label="Edit rating"
+                        >
+
+                          <% for (let i = 5; i >= 1; i--) { %>
+
+                            <input
+                              type="radio"
+                              id="edit-star-<%= review._id %>-<%= i %>"
+                              name="review[rating]"
+                              value="<%= i %>"
+                              <%= review.rating === i ? "checked" : "" %>
+                              required
+                            />
+
+                            <label
+                              for="edit-star-<%= review._id %>-<%= i %>"
+                              title="<%= i %> stars"
+                            >
+                              &#9733;
+                            </label>
+
+                          <% } %>
+
+                        </div>
+
+                        <!-- Editable Comment -->
+                        <textarea
+                          name="review[comment]"
+                          class="form-control mb-2"
+                          rows="2"
+                          aria-label="Edit review comment"
+                          required
+                        ><%= review.comment %></textarea>
+
+                        <!-- Cancel and Save Buttons -->
+                        <div class="d-flex justify-content-end gap-2">
+
+                          <button
+                            type="button"
+                            class="btn btn-sm btn-outline-secondary"
+                            onclick="toggleReviewEdit('<%= review._id %>', false)"
+                          >
+                            Cancel
+                          </button>
+
+                          <button
+                            type="submit"
+                            class="btn btn-sm btn-theme"
+                          >
+                            Save
+                          </button>
+
+                        </div>
+
+                      </form>
+
+                    </div>
+
+                  <% } %>
+
                 </div>
+
               </div>
+
             </div>
+
           <% } %>
+
         </div>
+
       <% } %>
+
     </div>
 
   </div>
 </div>
+
+
+<!-- ================= INLINE REVIEW EDITING SCRIPT ================= -->
+
+<script>
+  function toggleReviewEdit(reviewId, editing) {
+
+    const view = document.getElementById(`view-review-${reviewId}`);
+    const editor = document.getElementById(`edit-review-${reviewId}`);
+    const editButton = document.getElementById(`edit-btn-${reviewId}`);
+
+    if (editing) {
+
+      // Hide existing review
+      view.classList.add("d-none");
+
+      // Display editable review
+      editor.classList.remove("d-none");
+
+      // Hide edit icon while editing
+      editButton.classList.add("d-none");
+      editButton.setAttribute("aria-expanded", "true");
+
+      // Focus on comment box
+      editor.querySelector("textarea").focus();
+
+    } else {
+
+      // Discard unsaved changes
+      const form = editor.querySelector("form");
+
+      form.reset();
+      form.classList.remove("was-validated");
+
+      // Hide editor
+      editor.classList.add("d-none");
+
+      // Display original review
+      view.classList.remove("d-none");
+
+      // Restore edit icon
+      editButton.classList.remove("d-none");
+      editButton.setAttribute("aria-expanded", "false");
+      editButton.focus();
+
+    }
+  }
+</script>
