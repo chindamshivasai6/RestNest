@@ -6,6 +6,8 @@ const ExpressError = require("../utils/ExpressError.js");
 const wrapAsync = require("../utils/wrapAsync.js");
 const { listingSchema } = require("../schema.js");
 
+const { isLoggedIn } = require("../middleware.js");
+
 //server side schema validation function for listings
 const validateListing = (req, res, next) => {
   let { error } = listingSchema.validate(req.body);
@@ -27,7 +29,7 @@ router.get(
 );
 
 //get new route
-router.get("/new", (req, res) => {
+router.get("/new", isLoggedIn, (req, res) => {
   res.render("listings/new");
 });
 
@@ -67,7 +69,7 @@ router.post(
 
 //edit route-
 router.get(
-  "/:id/edit",
+  "/:id/edit",isLoggedIn,
   wrapAsync(async (req, res) => {
     const { id } = req.params;
     const listing = await Listing.findById(id);
@@ -80,7 +82,7 @@ router.get(
 );
 //update route- req from edit comes to update
 router.put(
-  "/:id",
+  "/:id", isLoggedIn,
   validateListing,
   wrapAsync(async (req, res) => {
     const { id } = req.params;
@@ -93,6 +95,7 @@ router.put(
 //delete or destroy route
 router.delete(
   "/:id",
+  isLoggedIn,
   wrapAsync(async (req, res) => {
     const { id } = req.params;
     let deletedListing = await Listing.findByIdAndDelete(id);

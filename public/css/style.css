@@ -493,3 +493,115 @@ body {
 .signup-footer {
   font-size: 13px;
 }
+/* ==========================
+   NAVBAR AUTHENTICATION
+========================== */
+
+.auth-nav {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+}
+
+/* Common button styling */
+
+.auth-login,
+.auth-signup,
+.auth-logout {
+    display: inline-flex;
+    align-items: center;
+    justify-content: center;
+    gap: 6px;
+    padding: 10px 22px;
+    border-radius: 30px;
+    font-size: 0.9rem;
+    font-weight: 600;
+    text-decoration: none;
+    white-space: nowrap;
+    transition: all 0.2s ease;
+}
+
+/* Login */
+
+.auth-login {
+    color: #222;
+}
+
+.auth-login:hover {
+    background-color: #f2c8c8;
+    color: #222;
+}
+
+/* Signup */
+
+.auth-signup {
+    background-color: #fe424d;
+    color: rgb(244, 232, 232);
+    border: 0.25px solid #fe424d;
+}
+
+.auth-signup:hover {
+    background-color: #e63743;
+    border-color: #e63743;
+    color: white;
+    box-shadow: 0 3px 10px rgba(254, 66, 77, 0.25);
+    transform: translateY(-1px);
+}
+
+.auth-signup i {
+    font-size: 0.75rem;
+}
+
+/* User profile */
+
+.auth-profile {
+    display: flex;
+    align-items: center;
+    gap: 9px;
+    padding: 5px 14px 5px 5px;
+    border: 1px solid #e0e0e0;
+    border-radius: 30px;
+    background-color: white;
+    font-size: 0.9rem;
+    font-weight: 600;
+}
+
+/* Profile avatar */
+
+.profile-avatar {
+    width: 32px;
+    height: 32px;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background-color: #222;
+    color: white;
+    border-radius: 50%;
+}
+
+/* Logout */
+
+.auth-logout {
+    color: #fe424d;
+    border: 1px solid #e0e0e0;
+    background-color: white;
+}
+
+.auth-logout:hover {
+    background-color: #fff1f2;
+    border-color: #fe424d;
+    color: #e63743;
+}
+
+/* Mobile responsiveness */
+
+@media (max-width: 767px) {
+    .auth-nav {
+        flex-direction: row;
+        flex-wrap: wrap;
+        justify-content: flex-start;
+        margin: 12px 0;
+        padding-top: 12px;
+        border-top: 1px solid #e5e5e5;
+    }
+}

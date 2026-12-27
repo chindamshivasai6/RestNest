@@ -63,7 +63,7 @@ app.use((req, res, next) => {
   // middleware to set flash messages in res.locals so that they can be accessed in ejs templates
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
-
+  res.locals.currUser = req.user;
   next();
 });
 
