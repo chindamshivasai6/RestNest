@@ -2,7 +2,7 @@ const Listing = require("../models/listing");
 const uploadImage = require("../utils/uploadImage.js");
 const cloudinary = require("../cloudConfig.js");
 const ExpressError = require("../utils/ExpressError.js");
-const geocode = require("../utils/geoCode.js");
+const geocode = require("../utils/geocode.js");
 
 const categories = require("../utils/categories");
 const { browseOptions, averageRating } = require("../utils/browse");
@@ -13,13 +13,19 @@ module.exports.index = async (req, res) => {
   else if (sort === "price-desc") query.sort({ price: -1, _id: 1 });
   else query.sort({ _id: -1 });
   const allListings = await query.lean();
-  for (const listing of allListings) listing.averageRating = averageRating(listing.reviews);
-  if (sort === "rating") allListings.sort((a,b) => (b.averageRating ?? -1) - (a.averageRating ?? -1));
+  for (const listing of allListings)
+    listing.averageRating = averageRating(listing.reviews);
+  if (sort === "rating")
+    allListings.sort(
+      (a, b) => (b.averageRating ?? -1) - (a.averageRating ?? -1),
+    );
   res.render("listings/index", { allListings, q, category, sort, categories });
 };
 
 module.exports.myListings = async (req, res) => {
-  const allListings = await Listing.find({ owner: req.user._id }).sort({ _id: -1 }).lean();
+  const allListings = await Listing.find({ owner: req.user._id })
+    .sort({ _id: -1 })
+    .lean();
   res.render("listings/mine", { allListings });
 };
 

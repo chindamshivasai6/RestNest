@@ -2,7 +2,7 @@ require("dotenv").config();
 
 const mongoose = require("mongoose");
 const Listing = require("../models/listing.js");
-const geocode = require("../utils/geoCode.js");
+const geocode = require("../utils/geocode.js");
 
 async function main() {
   await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/restnest");
