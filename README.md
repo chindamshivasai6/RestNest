@@ -1,33 +1,261 @@
-# RestNest
-Accommodation discovery platform built with Express, EJS, MongoDB, Passport, Cloudinary, Geoapify and Mapbox.
+# 🏡 RestNest
 
-## Upgrade existing local project
-1. Commit or back up your working project. Extract this archive into a separate folder or copy its files into your upgrade branch. Keep your existing `.env` (never commit it). Remove the old temporary `testgeo.js` if copying over the old folder.
-2. Use Node 22+ (or your existing Node 26) and run `npm ci`.
-3. Copy `.env.example` only if you do not already have `.env`; fill in your own keys. Local MongoDB defaults to restnest. Do not run `init/index.js` on an existing database: it deletes listings and reviews.
-4. Run `node init/backfillCategories.js` once. It only fills missing categories, matching original sample titles and assigning Other to unmatched listings. It can be rerun. Categories are editorial assignments, not verified amenities.
-5. Run `npm test`, then `npm start`. Open http://localhost:8080/listings.
+A full-stack property listing and review platform that enables users to discover, create, manage and review properties through a responsive and intuitive web interface.
 
-## What changed
-Search by title/location/country, category filtering, price/rating sorting, rating summaries, persistent illustrative 18% tax display and light/dark preference, lavender styling, compact navigation, category fields in create/edit, non-destructive category migration, geocoding fallback rejection. Existing CRUD, auth, reviews, Cloudinary and map logic retained. Tax is a demonstration estimate, not a legally accurate tax calculation. Geocoding is locality-level and confidence checks cannot guarantee accuracy.
+RestNest combines server-side rendering, RESTful architecture, authentication, cloud-based storage and interactive maps to deliver an end-to-end property discovery experience.
 
-## Local acceptance checklist (required before deployment)
-- Open home, login, signup, create/edit, listing detail, invalid URL; test light/dark and mobile widths.
-- Search literal punctuation, combine category/search/sort, clear filters, no results, tax toggle persistence.
-- Create a listing with image/category; edit price/category then location; confirm MongoDB coordinates and map; delete test listing and check Cloudinary cleanup.
-- Sign in/out, check owner-only edits, create/edit/delete review, duplicate and owner review restrictions, average rating and rating sort.
-- Verify existing listings and category migration counts; check map attribution and popup.
-- Run `npm audit --omit=dev` and inspect findings before deployment.
+![Node.js](https://img.shields.io/badge/Node.js-339933?style=flat-square&logo=node.js&logoColor=white)
+![Express.js](https://img.shields.io/badge/Express.js-000000?style=flat-square&logo=express&logoColor=white)
+![MongoDB](https://img.shields.io/badge/MongoDB-47A248?style=flat-square&logo=mongodb&logoColor=white)
+![Bootstrap](https://img.shields.io/badge/Bootstrap-7952B3?style=flat-square&logo=bootstrap&logoColor=white)
+![JavaScript](https://img.shields.io/badge/JavaScript-F7DF1E?style=flat-square&logo=javascript&logoColor=black)
+![Render](https://img.shields.io/badge/Deployed_on-Render-46E3B7?style=flat-square)
 
-## Deployment next steps
-Set MONGODB_URI to Atlas, SESSION_SECRET to a long random secret, NODE_ENV=production and provider keys. Start command `npm start`; platform supplies PORT. Production secure cookies assume HTTPS behind one trusted proxy. Existing express-session MemoryStore is retained and must be replaced with persistent session storage before public production deployment. Verify provider free quotas and billing controls. No paid services were added.
+## 🌐 Live Demo
 
-## Verification in this environment
-Six Node unit tests passed and all JavaScript files passed syntax checks. Dependency installation was blocked by unavailable npm registry/cache, so Express/EJS rendering, browser layouts, database and external API integration could not be executed here. Run the checklist locally before deployment.
+**[Explore RestNest](https://restnest-yopw.onrender.com)**
 
-## Final UI revision
-Extract into a separate folder, copy your existing `.env`, run `npm ci`, `npm test`, then `npm start`. No new dependencies or database migration are needed if the previous category and geometry backfills completed. Do not run the destructive seed script. Profile → My listings is authenticated and queries only the signed-in owner's records. Clicking a selected category clears that category while preserving search/sort. Sorting applies automatically. Success messages dismiss after five seconds unless hovered/focused; errors remain visible. Native form selects and browser delete confirmations are retained for accessibility and reliability.
+> The application is hosted on Render's free tier. The initial request after a period of inactivity may take 50 seconds or longer.
 
-Map troubleshooting: verify `MAPBOX_TOKEN` is a public `pk.` token, browser access restrictions permit localhost, and listing geometry contains two valid coordinates. The map now reports missing token/library or load failure instead of silently failing. Existing map provider/CDN and free-tier limits remain unchanged. No live Mapbox or browser test was possible in the build environment.
+## ✨ Features
 
-Before deployment, verify profile ownership with two users, category deselection, sort, tax/theme persistence, create/edit image previews, delete confirmation, login/signup in both themes, and maps on existing/new listings. Persistent production session storage and dependency security audit remain deployment tasks.
+### Property Management
+
+- Create, view, edit and delete property listings.
+- Upload property images using Cloudinary.
+- Browse properties across multiple categories.
+- Search properties by title, location or country.
+- Sort listings by price and rating.
+- View and manage personal listings through the My Listings dashboard.
+
+### Authentication & Authorization
+
+- User registration, login and logout using Passport.js.
+- Password hashing and salting.
+- Persistent session storage using MongoDB.
+- Owner-based authorization for listing and review modifications.
+- Protected routes and server-side access control.
+
+### Reviews & Ratings
+
+- Add ratings and reviews to properties.
+- Edit and delete personal reviews.
+- View average property ratings.
+- Automatically remove associated reviews when a listing is deleted.
+
+### Maps & Location Services
+
+- Interactive property maps using Mapbox.
+- Forward geocoding using Geoapify.
+- Automatic coordinate generation for property locations.
+- Dynamic map markers and location popups.
+
+### User Experience
+
+- Responsive design using Bootstrap 5.
+- Light and dark mode with preference persistence.
+- Category-based navigation and advanced filtering.
+- Interactive estimated GST pricing toggle.
+- Flash messages for user feedback.
+- Custom error pages and form validation.
+
+## 🛠️ Tech Stack
+
+| Layer | Technologies |
+|---|---|
+| Frontend | HTML5, CSS3, JavaScript, Bootstrap 5, EJS |
+| Backend | Node.js, Express.js |
+| Database | MongoDB Atlas, Mongoose |
+| Authentication | Passport.js, Passport Local Mongoose |
+| Session Management | Express Session, Connect-Mongo |
+| Image Storage | Cloudinary, Multer |
+| Maps | Mapbox GL JS |
+| Geocoding | Geoapify |
+| Validation | Joi |
+| Notifications | Connect-Flash |
+| Testing | Node.js Test Runner |
+| Version Control | Git, GitHub |
+| Deployment | Render |
+
+## 🏗️ Application Architecture
+
+RestNest follows the Model-View-Controller (MVC) architectural pattern with modular routing, reusable middleware and centralized error handling.
+
+```mermaid
+flowchart TD
+    A[Client Browser] --> B[Express.js Server]
+    B --> C[Routes and Middleware]
+    C --> D[Controllers]
+    D --> E[Mongoose Models]
+    E --> F[(MongoDB Atlas)]
+    D --> G[Cloudinary]
+    D --> H[Geoapify]
+    D --> I[EJS Templates]
+    I --> A
+    B --> J[Passport.js and Connect-Mongo]
+    J --> F
+    A --> K[Mapbox GL JS]
+```
+
+## 📁 Project Structure
+
+```text
+RestNest/
+├── controllers/       # Application and business logic
+├── models/            # Mongoose database schemas
+├── routes/            # Express routes
+├── views/             # EJS templates
+├── public/            # Stylesheets and client-side assets
+├── utils/             # Reusable utility functions
+├── init/              # Database initialization and migration scripts
+├── test/              # Automated tests
+├── middleware.js      # Authentication and authorization middleware
+├── schema.js          # Joi validation schemas
+├── app.js             # Application entry point
+├── package.json       # Dependencies and scripts
+├── package-lock.json
+├── .gitignore
+└── README.md
+```
+
+## ⚙️ Local Installation
+
+### Prerequisites
+
+- Node.js and npm
+- Git
+- MongoDB Atlas account or local MongoDB installation
+- Cloudinary account
+- Mapbox access token
+- Geoapify API key
+
+### 1. Clone the repository
+
+```bash
+git clone https://github.com/chindamshivasai6/RestNest.git
+cd RestNest
+```
+
+### 2. Install dependencies
+
+```bash
+npm ci
+```
+
+### 3. Configure environment variables
+
+Create a `.env` file in the project root and configure the following variables:
+
+```env
+CLOUD_NAME=your_cloudinary_cloud_name
+CLOUD_API_KEY=your_cloudinary_api_key
+CLOUD_API_SECRET=your_cloudinary_api_secret
+
+MAPBOX_TOKEN=your_mapbox_access_token
+GEOAPIFY_API_KEY=your_geoapify_api_key
+
+MONGODB_URI=your_mongodb_connection_string
+SESSION_SECRET=your_secure_random_session_secret
+```
+
+For local MongoDB, the connection string can be:
+
+```env
+MONGODB_URI=mongodb://127.0.0.1:27017/restnest
+```
+
+Keep only one `MONGODB_URI` entry.
+
+Never commit your `.env` file or actual API credentials to version control.
+
+### 4. Start the application
+
+```bash
+npm start
+```
+
+Open your browser and navigate to:
+
+```text
+http://localhost:8080
+```
+
+## 🧪 Testing
+
+Run the automated test suite:
+
+```bash
+npm test
+```
+
+The test suite covers:
+
+- Combined category filtering and search.
+- Invalid query parameter handling.
+- Property category handling.
+- Rating calculations.
+- Authentication requirements for personal listings.
+- Category filter navigation.
+- Map initialization and marker rendering.
+- Geocoding response validation.
+
+**Verified test result: 10 tests passed, 0 failures.**
+
+Check production dependency vulnerabilities:
+
+```bash
+npm audit --omit=dev
+```
+
+## 🔐 Security & Production Configuration
+
+- Environment-based secret management.
+- Password hashing and salting.
+- HTTP-only session cookies.
+- HTTPS-only session cookies in production.
+- Owner-based authorization.
+- Server-side input validation.
+- Persistent MongoDB session storage.
+- Centralized error handling.
+- Restricted database network access.
+- Git-ignored credentials and dependencies.
+
+## 🚀 Deployment
+
+The application is deployed using the following cloud services:
+
+| Service | Purpose |
+|---|---|
+| Render | Application hosting |
+| MongoDB Atlas | Cloud database and session storage |
+| Cloudinary | Property image storage |
+| Mapbox | Interactive maps |
+| Geoapify | Location geocoding |
+
+Production deployment uses environment variables, a dynamic server port, HTTPS session cookies and restricted MongoDB network access.
+
+## 📚 Key Learnings
+
+Building RestNest provided practical experience in:
+
+- Designing modular full-stack applications using MVC architecture.
+- Implementing RESTful routes and database relationships.
+- Managing authentication, authorization and persistent sessions.
+- Integrating third-party APIs and cloud services.
+- Migrating a local MongoDB database to MongoDB Atlas.
+- Writing automated tests and validating application behavior.
+- Resolving cross-platform deployment and filename case-sensitivity issues.
+- Configuring and troubleshooting a production cloud deployment.
+
+## 👨‍💻 Author
+
+**Shivasai Chindam**
+
+Computer Science and Engineering Student  
+Chaitanya Bharathi Institute of Technology, Hyderabad
+
+[GitHub](https://github.com/chindamshivasai6) | [Live Demo](https://restnest-yopw.onrender.com)
+
+---
+
+Built as a hands-on full-stack development project to explore modern web development, cloud integration and production deployment.
