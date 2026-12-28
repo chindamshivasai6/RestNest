@@ -19,16 +19,8 @@ const listingRouter = require("./routes/listing.js");
 const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
-main()
-  .then(() => {
-    console.log("connected db");
-  })
-  .catch((err) => {
-    console.log(err);
-  });
-
 async function main() {
-  await mongoose.connect("mongodb://127.0.0.1:27017/restnest");
+  await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/restnest");
 }
 
 app.set("view engine", "ejs");
@@ -38,19 +30,24 @@ app.use(methodOverride("_method"));
 app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
+if (process.env.NODE_ENV === "production") {
+  if (!process.env.SESSION_SECRET || !process.env.MONGODB_URI) throw new Error("Set SESSION_SECRET and MONGODB_URI in production");
+  app.set("trust proxy", 1);
+}
 const sessionOptions = {
-  secret: "thisshouldbeabettersecret!",
+  secret: process.env.SESSION_SECRET || "local-development-only-change-me",
   resave: false,
-  saveUninitialized: true,
+  saveUninitialized: false,
   cookie: {
-    expires: Date.now() + 1000 * 60 * 60 * 24 * 7, // 7 days after login, cookie will expire
     maxAge: 1000 * 60 * 60 * 24 * 7, //7 dayss max age of cookie
+    sameSite: "lax",
+    secure: process.env.NODE_ENV === "production",
     httpOnly: true, //cookie cannot be accessed or modified by the browser
   },
 };
 
 app.get("/", (req, res) => {
-  res.send("Home page");
+  res.redirect("/listings");
 });
 
 app.use(session(sessionOptions));
@@ -68,6 +65,10 @@ app.use((req, res, next) => {
   res.locals.success = req.flash("success");
   res.locals.error = req.flash("error");
   res.locals.currUser = req.user;
+  res.locals.listingCategories = require("./utils/categories");
+  res.locals.searchQuery = typeof req.query.q === "string" ? req.query.q.slice(0,120) : "";
+  res.locals.activeCategory = typeof req.query.category === "string" ? req.query.category : "";
+  res.locals.activeSort = typeof req.query.sort === "string" ? req.query.sort : "";
   next();
 });
 
@@ -87,6 +88,6 @@ app.use((err, req, res, next) => {
   res.status(statusCode).render("error.ejs", { message });
 });
 
-app.listen(8080, () => {
-  console.log("listening to port 8080");
-});
+main().then(() => {
+  app.listen(process.env.PORT || 8080, () => console.log("RestNest listening"));
+}).catch(err => { console.error("Database connection failed:", err.message); process.exitCode = 1; });

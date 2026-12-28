@@ -1,8 +1,8 @@
-<nav class="navbar sticky-top navbar-expand-md bg-body-tertiary border-bottom">
+<nav class="navbar sticky-top navbar-expand-xl bg-body-tertiary border-bottom">
   <div class="container-fluid">
 
-    <a class="navbar-brand" href="/">
-      <i class="fa-solid fa-house"></i>
+    <a class="navbar-brand" href="/listings">
+      <img class="brand-mark" src="/img/restnest.svg" alt="" width="34" height="34"> <span>RestNest</span>
     </a>
 
     <button
@@ -19,11 +19,17 @@
 
       <!-- Left navigation -->
       <div class="navbar-nav">
-        <a class="nav-link" href="/">Home</a>
-        <a class="nav-link" href="/listings">All Listings</a>
-        <a class="nav-link" href="/listings/new">Add new Listing</a>
+        <a class="nav-link explore-link" href="/listings"><i class="bi bi-compass"></i> Explore</a>
+        <a class="nav-link add-listing-link" href="/listings/new"><i class="bi bi-plus-lg"></i> Add listing</a>
       </div>
 
+      <form action="/listings" method="GET" class="nest-search" role="search">
+        <input name="q" value="<%= searchQuery %>" aria-label="Search destinations" placeholder="Search destinations" maxlength="120" />
+        <input type="hidden" name="category" value="<%= activeCategory %>" />
+        <input type="hidden" name="sort" value="<%= activeSort %>" />
+        <a class="search-clear" href="/listings?<%= new URLSearchParams({category:activeCategory,sort:activeSort}) %>" aria-label="Clear search" <%= searchQuery ? "" : "hidden" %>><i class="bi bi-x-lg"></i></a><button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+      </form>
+      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" aria-pressed="false"><i class="bi bi-moon-stars"></i></button>
       <!-- Right authentication section -->
       <div class="navbar-nav ms-auto auth-nav">
 
@@ -38,17 +44,10 @@
 
         <% } else { %>
 
-          <div class="auth-profile">
-            <div class="profile-avatar">
-              <%= currUser.username.charAt(0).toUpperCase() %>
-            </div>
-            <span><%= currUser.username %></span>
+          <div class="dropdown profile-menu">
+            <button class="auth-profile dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span class="profile-avatar"><%= currUser.username.charAt(0).toUpperCase() %></span><span><%= currUser.username %></span></button>
+            <ul class="dropdown-menu dropdown-menu-end"><li><span class="dropdown-header">Your account</span></li><li><a class="dropdown-item" href="/listings/my-listings"><i class="bi bi-grid me-2"></i>My listings</a></li><li><a class="dropdown-item" href="/listings/new"><i class="bi bi-plus-lg me-2"></i>Create listing</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Log out</a></li></ul>
           </div>
-
-          <a class="auth-logout" href="/logout">
-            <i class="fa-solid fa-arrow-right-from-bracket"></i>
-            Log out
-          </a>
 
         <% } %>
 

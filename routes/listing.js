@@ -21,6 +21,8 @@ router
 // New Listing Form
 router.get("/new", isLoggedIn, listingController.renderNewForm);
 
+router.get("/my-listings", isLoggedIn, wrapAsync(listingController.myListings));
+
 // Show, Update and Delete
 router
   .route("/:id")

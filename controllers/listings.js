@@ -4,9 +4,23 @@ const cloudinary = require("../cloudConfig.js");
 const ExpressError = require("../utils/ExpressError.js");
 const geocode = require("../utils/geoCode.js");
 
+const categories = require("../utils/categories");
+const { browseOptions, averageRating } = require("../utils/browse");
 module.exports.index = async (req, res) => {
-  const allListings = await Listing.find({});
-  res.render("listings/index", { allListings });
+  const { filter, q, category, sort } = browseOptions(req.query);
+  const query = Listing.find(filter).populate("reviews", "rating");
+  if (sort === "price-asc") query.sort({ price: 1, _id: 1 });
+  else if (sort === "price-desc") query.sort({ price: -1, _id: 1 });
+  else query.sort({ _id: -1 });
+  const allListings = await query.lean();
+  for (const listing of allListings) listing.averageRating = averageRating(listing.reviews);
+  if (sort === "rating") allListings.sort((a,b) => (b.averageRating ?? -1) - (a.averageRating ?? -1));
+  res.render("listings/index", { allListings, q, category, sort, categories });
+};
+
+module.exports.myListings = async (req, res) => {
+  const allListings = await Listing.find({ owner: req.user._id }).sort({ _id: -1 }).lean();
+  res.render("listings/mine", { allListings });
 };
 
 module.exports.renderNewForm = (req, res) => {
@@ -35,7 +49,7 @@ module.exports.showListing = async (req, res) => {
 };
 
 module.exports.createListing = async (req, res) => {
-  const { title, description, price, location, country } = req.body;
+  const { title, description, price, location, country, category } = req.body;
 
   if (!req.file) {
     throw new ExpressError(400, "Please upload a listing image!");
@@ -54,6 +68,7 @@ module.exports.createListing = async (req, res) => {
     location,
     country,
     geometry,
+    category,
     image: {
       url: result.secure_url,
       filename: result.public_id,
@@ -95,7 +110,7 @@ module.exports.editListing = async (req, res) => {
 module.exports.updateListing = async (req, res) => {
   const { id } = req.params;
 
-  const { title, description, price, location, country } = req.body;
+  const { title, description, price, location, country, category } = req.body;
 
   const listing = await Listing.findById(id);
 
@@ -118,6 +133,7 @@ module.exports.updateListing = async (req, res) => {
   }
 
   // Update listing details
+  listing.category = category;
   listing.title = title;
   listing.description = description;
   listing.price = price;

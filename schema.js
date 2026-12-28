@@ -7,6 +7,7 @@ const listingSchema = Joi.object({
   description: Joi.string().required(),
   location: Joi.string().required(),
   country: Joi.string().required(),
+  category: Joi.string().valid(...require("./utils/categories")).required(),
   price: Joi.number().required().min(0),
 }).required();
 

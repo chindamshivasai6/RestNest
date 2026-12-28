@@ -1,29 +1,28 @@
 <% layout('/layouts/boilerplate') -%>
-
+<% const icons = ['grid','door-open','buildings','triangle','umbrella','bank','water','signpost-2','tree','snow','house','water','flower1','three-dots']; %>
+<% const link = (c,s=sort) => '/listings?' + new URLSearchParams({q,category:c,sort:s}).toString(); %>
 <div class="listings-container">
-  <div class="listings-header">
-    <h1>All Listings</h1>
+  <div class="discovery-heading"><span class="eyebrow">FIND YOUR NEXT ESCAPE</span><h1>Discover a place to stay</h1><p>Explore unique stays around the world.</p></div>
+  <nav class="category-strip" aria-label="Listing categories">
+    <% for (const [i,item] of ['', ...categories].entries()) { %>
+      <a href="<%= link(category === item ? '' : item) %>" class="category-link <%= category === item ? 'selected' : '' %>" <%= category === item ? 'aria-current=page' : '' %>><i class="bi bi-<%= icons[i] %>" aria-hidden="true"></i><span><%= item || 'All stays' %></span></a>
+    <% } %>
+  </nav>
+  <div class="discovery-tools">
+    <div><strong><%= allListings.length %> stays</strong><% if(q) { %> <span class="text-muted">for “<%= q %>”</span><% } %> <% if(q || category || sort) { %><a href="/listings" class="clear-filter">Clear filters</a><% } %></div>
+    <div class="discovery-controls">
+      <form action="/listings" method="GET" class="sort-form"><input type="hidden" name="q" value="<%= q %>"><input type="hidden" name="category" value="<%= category %>"><label for="sort" class="visually-hidden">Sort stays</label><select id="sort" name="sort" class="form-select form-select-sm"><% for(const [v,t] of [['','Newest'],['price-asc','Price: low to high'],['price-desc','Price: high to low'],['rating','Top rated']]) { %><option value="<%= v %>" <%= sort===v?'selected':'' %>><%= t %></option><% } %></select><button class="btn btn-sm btn-outline-secondary sort-apply" type="submit">Apply</button></form>
+      <div class="form-check form-switch tax-control"><input class="form-check-input" type="checkbox" id="tax-toggle"><label class="form-check-label" for="tax-toggle">Include est. tax (18%)</label></div>
+    </div>
   </div>
-
+  <% if (!allListings.length) { %><div class="empty-stays"><i class="bi bi-search"></i><h2>No stays found</h2><p>Try another destination or category.</p><a class="btn btn-theme" href="/listings">Explore all stays</a></div><% } %>
   <div class="listings-grid">
-    <% for (let list of allListings) { %>
-        <a href="/listings/<%= list._id %>" class="listing-anchor">
-            <div class="card">
-          <img 
-            src="<%= list.image.url %>" 
-            class="card-img-top" 
-            alt="<%= list.title %>"
-          >
-          <div class="card-body">
-            <p class="card-text">
-              <b><%= list.title %></b><br/>
-              &#8377;<%= list.price ? list.price.toLocaleString("en-IN") : "0" %> / night
-            </p>
-          </div>
-        </div>
-        </a>
-        
-      </a>
+    <% for (const list of allListings) { %>
+      <a href="/listings/<%= list._id %>" class="listing-anchor"><article class="stay-card">
+        <div class="stay-image"><img src="<%= list.image.url %>" alt="<%= list.title %>" loading="lazy"><span class="stay-category"><%= list.category || 'Other' %></span></div>
+        <div class="stay-body"><div class="stay-title"><h2><%= list.title %></h2><span class="stay-rating"><i class="bi bi-star-fill"></i> <%= list.averageRating === null ? 'New' : list.averageRating.toFixed(1) %></span></div>
+        <p class="stay-location"><%= list.location %>, <%= list.country %></p><p class="stay-price"><strong data-base-price="<%= list.price || 0 %>">₹<%= (list.price || 0).toLocaleString('en-IN') %></strong> <span class="night-label">/ night</span></p></div>
+      </article></a>
     <% } %>
   </div>
 </div>

@@ -19,6 +19,7 @@ const listingSchema = new Schema({
   price: Number,
   location: String,
   country: String,
+  category: { type: String, enum: require("../utils/categories"), default: "Other" },
   geometry: {
     type: {
       type: String,

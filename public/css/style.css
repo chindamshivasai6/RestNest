@@ -1,8 +1,8 @@
 body {
-  font-family: "Arimo", sans-serif;
+  font-family: "Plus Jakarta Sans", sans-serif;
   margin: 0;
   padding: 0;
-  color: #222;
+  color: var(--nest-text);
 }
 
 /* --- NAVIGATION --- */
@@ -11,18 +11,18 @@ body {
 }
 
 .fa-house {
-  color: rgb(239, 73, 73);
+  color: var(--nest-primary);
   font-size: 2rem;
 }
 
 .nav-link {
-  color: #070707 !important;
+  color: var(--nest-text) !important;
   font-weight: 500;
 }
 
 /* --- FOOTER --- */
 .footer {
-  background-color: rgb(244, 238, 230);
+  background-color: var(--nest-soft);
   justify-content: center;
   text-align: center;
   padding: 1.5rem 0;
@@ -33,7 +33,7 @@ body {
 
 .f-info-links a {
   text-decoration: none;
-  color: black;
+  color: var(--nest-text);
 }
 
 /* --- LISTINGS PAGE CONTAINER --- */
@@ -129,14 +129,14 @@ body {
 }
 
 .form-control:focus {
-  border-color: rgb(239, 73, 73);
+  border-color: var(--nest-primary);
   box-shadow: 0 0 0 0.2rem rgba(239, 73, 73, 0.15);
 }
 
 /* Matching Airbnb-Red Brand Button */
 .btn-theme {
-  background-color: rgb(239, 73, 73) !important;
-  border: 1px solid rgb(239, 73, 73) !important;
+  background-color: var(--nest-primary) !important;
+  border: 1px solid var(--nest-primary) !important;
   color: #fff !important;
   border-radius: 0.5rem;
   font-weight: 500;
@@ -144,8 +144,8 @@ body {
 }
 
 .btn-theme:hover {
-  background-color: rgb(215, 60, 60) !important;
-  border-color: rgb(215, 60, 60) !important;
+  background-color: var(--nest-hover) !important;
+  border-color: var(--nest-hover) !important;
 }
 
 /* --- SHOW PAGE STYLING --- */
@@ -188,27 +188,27 @@ body {
 
 /* Highlight checked star and all preceding stars */
 .star-rating input:checked ~ label {
-  color: rgb(239, 73, 73);
+  color: var(--nest-primary);
 }
 
 /* Hover preview effect */
 .star-rating label:hover,
 .star-rating label:hover ~ label {
-  color: rgb(255, 110, 110);
+  color: var(--nest-accent);
   transform: scale(1.1);
 }
 
 /* --- REVIEWS DISPLAY STYLING --- */
 .review-count {
   font-size: 1rem;
-  color: #717171;
+  color: var(--nest-muted);
   font-weight: normal;
 }
 
 .review-card {
   border: 1px solid #ebebeb !important;
   border-radius: 0.8rem !important;
-  background-color: #fff;
+  background-color: var(--nest-surface);
   box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
   transition:
     box-shadow 0.2s ease,
@@ -224,12 +224,12 @@ body {
   width: 2rem;
   height: 2rem;
   border-radius: 50%;
-  background-color: #f0f0f0;
+  background-color: var(--nest-surface);
   display: flex;
   align-items: center;
   justify-content: center;
   font-size: 0.85rem;
-  color: #666;
+  color: var(--nest-muted);
 }
 
 .review-stars {
@@ -238,7 +238,7 @@ body {
 }
 
 .star-filled {
-  color: rgb(239, 73, 73);
+  color: var(--nest-primary);
 }
 
 .star-empty {
@@ -246,7 +246,7 @@ body {
 }
 
 .review-text {
-  color: #484848;
+  color: var(--nest-text);
   font-size: 0.95rem;
   line-height: 1.5;
   margin: 0;
@@ -255,7 +255,7 @@ body {
 .btn-delete-review {
   background: transparent;
   border: 1px solid #dcdcdc;
-  color: #666;
+  color: var(--nest-muted);
   font-size: 0.75rem;
   padding: 0.2rem 0.6rem;
   border-radius: 0.4rem;
@@ -263,9 +263,9 @@ body {
 }
 
 .btn-delete-review:hover {
-  background-color: #fceded;
-  border-color: rgb(239, 73, 73);
-  color: rgb(239, 73, 73);
+  background-color: var(--nest-soft);
+  border-color: var(--nest-primary);
+  color: var(--nest-primary);
 }
 /* ================= SIGNUP PAGE ================= */
 
@@ -281,7 +281,7 @@ body {
   width: 100%;
   max-width: 460px;
   padding: 36px;
-  background: #ffffff;
+  background: var(--nest-surface);
   border: 1px solid #e8e8e8;
   border-radius: 22px;
   box-shadow: 0 8px 40px rgba(0, 0, 0, 0.07);
@@ -300,29 +300,29 @@ body {
   justify-content: center;
   margin: 0 auto 18px;
   border-radius: 18px;
-  background: #fff0f2;
-  color: #fe424d;
+  background: var(--nest-soft);
+  color: var(--nest-primary);
   font-size: 26px;
 }
 
 .signup-header h2 {
   font-size: 27px;
   font-weight: 700;
-  color: #222222;
+  color: var(--nest-text);
   letter-spacing: -0.8px;
   margin-bottom: 8px;
 }
 
 .signup-header p {
   font-size: 14px;
-  color: #717171;
+  color: var(--nest-muted);
   margin: 0;
 }
 
 .signup-card .form-label {
   font-size: 14px;
   font-weight: 600;
-  color: #333333;
+  color: var(--nest-text);
   margin-bottom: 8px;
 }
 
@@ -335,31 +335,31 @@ body {
 }
 
 .signup-card .form-control:focus {
-  border-color: #fe424d;
+  border-color: var(--nest-primary);
   box-shadow: none;
 }
 
 .signup-card .input-group-text {
-  background: #ffffff;
-  color: #777777;
+  background: var(--nest-surface);
+  color: var(--nest-muted);
   border-color: #dddddd;
   border-right: none;
   padding: 12px 15px;
 }
 
 .signup-card .input-group:focus-within .input-group-text {
-  border-color: #fe424d;
-  color: #fe424d;
+  border-color: var(--nest-primary);
+  color: var(--nest-primary);
 }
 
 .signup-card .password-toggle {
-  background: #ffffff;
+  background: var(--nest-surface);
   border: 1px solid #dddddd;
-  color: #777777;
+  color: var(--nest-muted);
 }
 
 .signup-card .password-toggle:hover {
-  color: #fe424d;
+  color: var(--nest-primary);
 }
 
 .signup-card .text-muted {
@@ -369,7 +369,7 @@ body {
 .signup-btn {
   width: 100%;
   padding: 14px;
-  background: #fe424d;
+  background: var(--nest-primary);
   color: #ffffff;
   border: none;
   border-radius: 10px;
@@ -379,7 +379,7 @@ body {
 }
 
 .signup-btn:hover {
-  background: #e63843;
+  background: var(--nest-hover);
   box-shadow: 0 5px 15px rgba(254, 66, 77, 0.22);
   transform: translateY(-1px);
 }
@@ -397,11 +397,11 @@ body {
 .signup-footer {
   text-align: center;
   font-size: 14px;
-  color: #717171;
+  color: var(--nest-muted);
 }
 
 .signup-footer a {
-  color: #fe424d;
+  color: var(--nest-primary);
   font-weight: 600;
   text-decoration: none;
   margin-left: 4px;
@@ -524,25 +524,25 @@ body {
 /* Login */
 
 .auth-login {
-    color: #222;
+    color: var(--nest-text);
 }
 
 .auth-login:hover {
-    background-color: #f2c8c8;
-    color: #222;
+    background-color: var(--nest-soft);
+    color: var(--nest-text);
 }
 
 /* Signup */
 
 .auth-signup {
-    background-color: #fe424d;
-    color: rgb(244, 232, 232);
-    border: 0.25px solid #fe424d;
+    background-color: var(--nest-primary);
+    color: #fff;
+    border: 0.25px solid var(--nest-primary);
 }
 
 .auth-signup:hover {
-    background-color: #e63743;
-    border-color: #e63743;
+    background-color: var(--nest-hover);
+    border-color: var(--nest-hover);
     color: white;
     box-shadow: 0 3px 10px rgba(254, 66, 77, 0.25);
     transform: translateY(-1px);
@@ -561,7 +561,7 @@ body {
     padding: 5px 14px 5px 5px;
     border: 1px solid #e0e0e0;
     border-radius: 30px;
-    background-color: white;
+    background-color: var(--nest-surface);
     font-size: 0.9rem;
     font-weight: 600;
 }
@@ -574,7 +574,7 @@ body {
     display: flex;
     align-items: center;
     justify-content: center;
-    background-color: #222;
+    background-color: var(--nest-text);
     color: white;
     border-radius: 50%;
 }
@@ -582,15 +582,15 @@ body {
 /* Logout */
 
 .auth-logout {
-    color: #fe424d;
+    color: var(--nest-primary);
     border: 1px solid #e0e0e0;
-    background-color: white;
+    background-color: var(--nest-surface);
 }
 
 .auth-logout:hover {
-    background-color: #fff1f2;
-    border-color: #fe424d;
-    color: #e63743;
+    background-color: var(--nest-soft);
+    border-color: var(--nest-primary);
+    color: var(--nest-hover);
 }
 
 /* Mobile responsiveness */
@@ -612,7 +612,7 @@ body {
 .listing-title {
     font-size: 1.8rem;
     font-weight: 700;
-    color: #222222;
+    color: var(--nest-text);
     letter-spacing: -0.5px;
 }
 
@@ -647,14 +647,14 @@ body {
 .host-name {
     font-size: 1.05rem;
     font-weight: 600;
-    color: #222222;
+    color: var(--nest-text);
     margin: 0 0 4px;
     overflow-wrap: anywhere;
 }
 
 .host-label {
     font-size: 0.85rem;
-    color: #717171;
+    color: var(--nest-muted);
 }
 
 /* Owner badge */
@@ -665,9 +665,9 @@ body {
     gap: 7px;
     padding: 8px 14px;
     border-radius: 30px;
-    background-color: #fff1f2;
-    border: 1px solid #ffd5d8;
-    color: #e63743;
+    background-color: var(--nest-soft);
+    border: 1px solid var(--nest-border);
+    color: var(--nest-hover);
     font-size: 0.75rem;
     font-weight: 600;
     white-space: nowrap;
@@ -691,13 +691,13 @@ body {
 .listing-description h5 {
     font-size: 1.15rem;
     font-weight: 600;
-    color: #222222;
+    color: var(--nest-text);
 }
 
 .listing-description p {
     font-size: 0.95rem;
     line-height: 1.8;
-    color: #484848;
+    color: var(--nest-text);
 }
 
 /* Price */
@@ -710,7 +710,7 @@ body {
 .listing-price b {
     font-size: 1.5rem;
     font-weight: 700;
-    color: #222222;
+    color: var(--nest-text);
 }
 
 .listing-price span {
@@ -727,7 +727,7 @@ body {
 }
 
 .listing-location i {
-    color: #fe424d;
+    color: var(--nest-primary);
     font-size: 1rem;
 }
 
@@ -773,15 +773,15 @@ body {
     align-items: center;
     gap: 10px;
     padding: 12px 16px;
-    background-color: #fff5f5;
+    background-color: var(--nest-soft);
     border: 1px solid #ffe0e2;
     border-radius: 10px;
-    color: #555;
+    color: var(--nest-muted);
     font-size: 0.9rem;
 }
 
 .review-login-notice i {
-    color: #fe424d;
+    color: var(--nest-primary);
 }
 
 /* Disabled review inputs */
@@ -806,14 +806,14 @@ fieldset:disabled {
 }
 
 .review-summary-rating i {
-    color: #fe424d;
+    color: var(--nest-primary);
 }
 
 /* Review cards */
 .review-card {
     border: 1px solid #e5e5e5 !important;
     border-radius: 14px !important;
-    background-color: #fff;
+    background-color: var(--nest-surface);
     transition: box-shadow 0.2s ease;
 }
 
@@ -836,7 +836,7 @@ fieldset:disabled {
     height: 42px;
     min-width: 42px;
     border-radius: 50%;
-    background-color: #222;
+    background-color: var(--nest-text);
     color: white;
     display: flex;
     align-items: center;
@@ -849,21 +849,21 @@ fieldset:disabled {
 .review-author-name {
     font-size: 0.95rem;
     font-weight: 600;
-    color: #222;
+    color: var(--nest-text);
     overflow-wrap: anywhere;
 }
 
 /* Review date */
 .review-date {
     font-size: 0.78rem;
-    color: #777;
+    color: var(--nest-muted);
     margin-top: 2px;
 }
 
 /* Your review badge */
 .review-author-badge {
-    background-color: #fff0f1;
-    color: #e63946;
+    background-color: var(--nest-soft);
+    color: var(--nest-primary);
     padding: 5px 10px;
     border-radius: 20px;
     font-size: 0.7rem;
@@ -878,7 +878,7 @@ fieldset:disabled {
 }
 
 .star-filled {
-    color: #fe424d;
+    color: var(--nest-primary);
 }
 
 .star-empty {
@@ -888,7 +888,7 @@ fieldset:disabled {
 /* Review comment */
 .review-text {
     font-size: 0.92rem;
-    color: #444;
+    color: var(--nest-text);
     line-height: 1.6;
     white-space: pre-wrap;
     overflow-wrap: anywhere;
@@ -904,7 +904,7 @@ fieldset:disabled {
 
 /* Delete review button */
 .btn-delete-review {
-    color: #777;
+    color: var(--nest-muted);
     border: 1px solid #ddd;
     border-radius: 8px;
     padding: 5px 12px;
@@ -914,7 +914,7 @@ fieldset:disabled {
 .btn-delete-review:hover {
     color: #dc3545;
     border-color: #dc3545;
-    background-color: #fff5f5;
+    background-color: var(--nest-soft);
 }
 
 /* Empty reviews */
@@ -923,7 +923,7 @@ fieldset:disabled {
     padding: 30px 20px;
     border: 1px dashed #ddd;
     border-radius: 12px;
-    background-color: #fafafa;
+    background-color: var(--nest-surface);
 }
 
 .empty-reviews i {
@@ -944,7 +944,7 @@ fieldset:disabled {
 .property-detail-page .btn-sm { padding: 5px 10px; font-size: .82rem; border-radius: 7px; }
 .property-detail-page .star-rating label { font-size: 1.65rem; }
 .property-detail-page .star-rating input { display: block; position: absolute; opacity: 0; width: 1px; height: 1px; }
-.property-detail-page .star-rating input:focus-visible + label { outline: 2px solid #fe424d; outline-offset: 3px; }
+.property-detail-page .star-rating input:focus-visible + label { outline: 2px solid var(--nest-primary); outline-offset: 3px; }
 .property-detail-page fieldset:disabled .star-rating label { pointer-events: none; }
 .property-detail-page .review-login-notice { padding: 8px 12px; }
 .property-detail-page .review-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); align-items: start; gap: 12px; }
@@ -962,7 +962,7 @@ fieldset:disabled {
 .property-detail-page .review-actions { padding: 0; border: 0; flex-shrink: 0; gap: 4px; }
 .property-detail-page .review-actions form { margin: 0; }
 .property-detail-page .btn-delete-review { display: inline-flex; align-items: center; justify-content: center; width: 32px; height: 32px; padding: 0; border: 1px solid transparent; }
-.property-detail-page .btn-delete-review:hover { border-color: #ffd5d8; }
+.property-detail-page .btn-delete-review:hover { border-color: var(--nest-border); }
 .property-detail-page .empty-reviews { padding: 14px; }
 .property-detail-page .empty-reviews i { font-size: 1.2rem; margin-bottom: 5px; }
 @media (max-width: 767px) { .property-detail-page .review-grid { grid-template-columns: 1fr; } }
@@ -976,7 +976,7 @@ fieldset:disabled {
     width: 30px;
     height: 30px;
     padding: 0;
-    color: #777;
+    color: var(--nest-muted);
     background: transparent;
     border: 1px solid transparent;
     border-radius: 6px;
@@ -984,8 +984,8 @@ fieldset:disabled {
 }
 
 .review-card .btn-edit-review:hover {
-    color: #222;
-    background-color: #f2f2f2;
+    color: var(--nest-text);
+    background-color: var(--nest-surface);
 }
 
 .review-edit-container {
@@ -1039,7 +1039,7 @@ fieldset:disabled {
 
 .review-card .star-rating label:hover,
 .review-card .star-rating label:hover ~ label {
-    color: #fe424d;
+    color: var(--nest-primary);
 }
 /* Mapbox Map */
 #map {
