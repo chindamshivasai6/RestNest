@@ -10,7 +10,7 @@
         <a href="/listings/<%= list._id %>" class="listing-anchor">
             <div class="card">
           <img 
-            src="<%= list.image && list.image.url ? list.image.url : list.image %>" 
+            src="<%= list.image.url %>" 
             class="card-img-top" 
             alt="<%= list.title %>"
           >

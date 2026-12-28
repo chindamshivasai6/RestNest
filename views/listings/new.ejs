@@ -4,7 +4,13 @@
   <div class="col-12 col-md-8 offset-md-2">
     <h2 class="mb-4">Create a New Listing</h2>
 
-    <form method="POST" action="/listings" class="needs-validation" novalidate>
+    <form
+      method="POST"
+      action="/listings"
+      class="needs-validation"
+      novalidate
+      enctype="multipart/form-data"
+    >
       <div class="mb-3">
         <label for="title" class="form-label">Title</label>
         <input
@@ -15,8 +21,7 @@
           class="form-control"
           required
         />
-                  <div class="invalid-feedback">Please enter valid Title!</div>
-
+        <div class="invalid-feedback">Please enter valid Title!</div>
       </div>
 
       <div class="mb-3">
@@ -32,15 +37,22 @@
       </div>
 
       <div class="mb-3">
-        <label for="image" class="form-label">Image URL</label>
+        <label for="image" class="form-label"> Upload Listing Image </label>
+
         <input
           id="image"
           name="image"
-          placeholder="https://images.unsplash.com/..."
-          type="text"
+          type="file"
           class="form-control"
-          
+          accept="image/jpeg,image/png,image/jpg"
+          required
         />
+
+        <div class="form-text">
+          Supported formats: JPG, PNG, JPEG. Maximum size: 5 MB.
+        </div>
+
+        <div class="invalid-feedback">Please upload a listing image.</div>
       </div>
 
       <div class="row">
@@ -55,8 +67,7 @@
             class="form-control"
             required
           />
-                    <div class="invalid-feedback">Please enter valid Price!</div>
-
+          <div class="invalid-feedback">Please enter valid Price!</div>
         </div>
 
         <div class="mb-3 col-md-8">
@@ -84,7 +95,6 @@
           required
         />
         <div class="invalid-feedback">Please enter valid location!</div>
-
       </div>
 
       <div class="d-flex gap-2">
