@@ -523,6 +523,45 @@ const hasReviewed =
 
     </div>
 
+    <hr class="my-4" />
+
+<section class="listing-map-section mb-4">
+  <h4 class="mb-3">Where you'll be</h4>
+
+  <p class="text-muted mb-3">
+    <i class="fa-solid fa-location-dot me-1"></i>
+    <%= listing.location %>, <%= listing.country %>
+  </p>
+
+  <% if (listing.geometry?.coordinates?.length === 2) { %>
+
+    <div
+      id="map"
+      data-token="<%= process.env.MAPBOX_TOKEN %>"
+      data-coordinates="<%= JSON.stringify(listing.geometry.coordinates) %>"
+      data-title="<%= listing.title %>"
+      data-location="<%= listing.location %>"
+      data-country="<%= listing.country %>"
+    ></div>
+
+    <small class="text-muted">
+      Geocoding powered by
+      <a href="https://www.geoapify.com/">Geoapify</a>
+      |
+      <a href="https://www.openstreetmap.org/copyright">
+        © OpenStreetMap contributors
+      </a>
+    </small>
+
+  <% } else { %>
+
+    <div class="alert alert-light border">
+      Map location is currently unavailable.
+    </div>
+
+  <% } %>
+</section>
+
   </div>
 </div>
 
@@ -573,3 +612,5 @@ const hasReviewed =
     }
   }
 </script>
+
+<script src="/js/map.js"></script>

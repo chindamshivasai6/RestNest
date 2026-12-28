@@ -2,18 +2,18 @@ const Listing = require("../models/listing");
 const uploadImage = require("../utils/uploadImage.js");
 const cloudinary = require("../cloudConfig.js");
 const ExpressError = require("../utils/ExpressError.js");
+const geocode = require("../utils/geoCode.js");
 
 module.exports.index = async (req, res) => {
-  const allListings = await Listing.find({}); // find all listings in the database
+  const allListings = await Listing.find({});
   res.render("listings/index", { allListings });
 };
 
 module.exports.renderNewForm = (req, res) => {
-  res.render("listings/new"); // render the form to create a new listing
+  res.render("listings/new");
 };
 
 module.exports.showListing = async (req, res) => {
-  // show a specific listing based on its ID
   const { id } = req.params;
 
   const listing = await Listing.findById(id)
@@ -37,21 +37,23 @@ module.exports.showListing = async (req, res) => {
 module.exports.createListing = async (req, res) => {
   const { title, description, price, location, country } = req.body;
 
-  // Check if image is uploaded
   if (!req.file) {
     throw new ExpressError(400, "Please upload a listing image!");
   }
 
+  // Get coordinates from Geoapify
+  const geometry = await geocode(location, country);
+
   // Upload image to Cloudinary
   const result = await uploadImage(req.file.buffer);
 
-  // Create new listing
   const newListing = new Listing({
     title,
     description,
     price,
     location,
     country,
+    geometry,
     image: {
       url: result.secure_url,
       filename: result.public_id,
@@ -77,8 +79,9 @@ module.exports.createListing = async (req, res) => {
   res.redirect("/listings");
 };
 
-module.exports.editListing = async (req, res) => {//edit form is rendered for a specific listing based on its ID
-  const { id } = req.params; 
+module.exports.editListing = async (req, res) => {
+  const { id } = req.params;
+
   const listing = await Listing.findById(id);
 
   if (!listing) {
@@ -103,6 +106,16 @@ module.exports.updateListing = async (req, res) => {
 
   // Store the old image details
   const oldImage = listing.image?.filename;
+
+  // Update coordinates only if location or country changes
+  // Also geocode existing listings that don't have coordinates
+  if (
+    listing.location !== location ||
+    listing.country !== country ||
+    listing.geometry?.coordinates?.length !== 2
+  ) {
+    listing.geometry = await geocode(location, country);
+  }
 
   // Update listing details
   listing.title = title;
@@ -150,7 +163,7 @@ module.exports.updateListing = async (req, res) => {
   req.flash("success", "Listing updated successfully!");
   res.redirect(`/listings/${id}`);
 };
-  
+
 module.exports.destroyListing = async (req, res) => {
   const { id } = req.params;
 
