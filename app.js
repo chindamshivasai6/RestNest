@@ -1,5 +1,6 @@
-if(process.env.NODE_ENV !== "production") {
+if (process.env.NODE_ENV !== "production") {
   require("dotenv").config();
+  require("node:dns").setServers(["8.8.8.8", "8.8.4.4"]);
 }
 
 const express = require("express");
@@ -10,6 +11,7 @@ const methodOverride = require("method-override");
 const ejsMate = require("ejs-mate");
 const ExpressError = require("./utils/ExpressError.js");
 const session = require("express-session");
+const { MongoStore } = require("connect-mongo");
 const flash = require("connect-flash");
 const passport = require("passport");
 const localStrategy = require("passport-local");
@@ -20,7 +22,9 @@ const reviewRouter = require("./routes/review.js");
 const userRouter = require("./routes/user.js");
 
 async function main() {
-  await mongoose.connect(process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/restnest");
+  await mongoose.connect(
+    process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/restnest",
+  );
 }
 
 app.set("view engine", "ejs");
@@ -31,18 +35,29 @@ app.engine("ejs", ejsMate);
 app.use(express.static(path.join(__dirname, "/public")));
 
 if (process.env.NODE_ENV === "production") {
-  if (!process.env.SESSION_SECRET || !process.env.MONGODB_URI) throw new Error("Set SESSION_SECRET and MONGODB_URI in production");
+  if (!process.env.SESSION_SECRET || !process.env.MONGODB_URI)
+    throw new Error("Set SESSION_SECRET and MONGODB_URI in production");
   app.set("trust proxy", 1);
 }
+const store = MongoStore.create({
+  mongoUrl: process.env.MONGODB_URI || "mongodb://127.0.0.1:27017/restnest",
+  touchAfter: 24 * 3600,
+});
+
+store.on("error", (err) => {
+  console.error("Session store error:", err.message);
+});
+
 const sessionOptions = {
+  store,
   secret: process.env.SESSION_SECRET || "local-development-only-change-me",
   resave: false,
   saveUninitialized: false,
   cookie: {
-    maxAge: 1000 * 60 * 60 * 24 * 7, //7 dayss max age of cookie
+    maxAge: 1000 * 60 * 60 * 24 * 7,
     sameSite: "lax",
     secure: process.env.NODE_ENV === "production",
-    httpOnly: true, //cookie cannot be accessed or modified by the browser
+    httpOnly: true,
   },
 };
 
@@ -54,7 +69,7 @@ app.use(session(sessionOptions));
 app.use(flash());
 
 app.use(passport.initialize());
-app.use(passport.session());// identifies users as they browse  from page to page, and keeps them logged in across requests
+app.use(passport.session()); // identifies users as they browse  from page to page, and keeps them logged in across requests
 passport.use(new localStrategy(User.authenticate())); //authenticate method is added to the User model by passport-local-mongoose, and is used to authenticate users
 
 passport.serializeUser(User.serializeUser()); //serializeUser method is added to the User model by passport-local-mongoose, and is used to serialize users into the session
@@ -66,16 +81,18 @@ app.use((req, res, next) => {
   res.locals.error = req.flash("error");
   res.locals.currUser = req.user;
   res.locals.listingCategories = require("./utils/categories");
-  res.locals.searchQuery = typeof req.query.q === "string" ? req.query.q.slice(0,120) : "";
-  res.locals.activeCategory = typeof req.query.category === "string" ? req.query.category : "";
-  res.locals.activeSort = typeof req.query.sort === "string" ? req.query.sort : "";
+  res.locals.searchQuery =
+    typeof req.query.q === "string" ? req.query.q.slice(0, 120) : "";
+  res.locals.activeCategory =
+    typeof req.query.category === "string" ? req.query.category : "";
+  res.locals.activeSort =
+    typeof req.query.sort === "string" ? req.query.sort : "";
   next();
 });
 
-
 app.use("/listings", listingRouter);
 app.use("/listings/:id/reviews", reviewRouter);
-app.use("/", userRouter);  
+app.use("/", userRouter);
 
 app.use((req, res, next) => {
   next(new ExpressError(404, "Page Not Found!!"));
@@ -84,10 +101,25 @@ app.use((req, res, next) => {
 //error handling middleware
 app.use((err, req, res, next) => {
   let { statusCode = 500, message = "Something went wrong" } = err;
-  // res.status(statusCode).send(message);
+
+  if (statusCode >= 500) {
+    console.error(err);
+
+    if (process.env.NODE_ENV === "production") {
+      message = "Something went wrong. Please try again later.";
+    }
+  }
+
   res.status(statusCode).render("error.ejs", { message });
 });
 
-main().then(() => {
-  app.listen(process.env.PORT || 8080, () => console.log("RestNest listening"));
-}).catch(err => { console.error("Database connection failed:", err.message); process.exitCode = 1; });
+main()
+  .then(() => {
+    app.listen(process.env.PORT || 8080, () =>
+      console.log("RestNest listening"),
+    );
+  })
+  .catch((err) => {
+    console.error("Database connection failed:", err.message);
+    process.exitCode = 1;
+  });
