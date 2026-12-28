@@ -17,6 +17,26 @@ RestNest combines server-side rendering, RESTful architecture, authentication, c
 
 > The application is hosted on Render's free tier. The initial request after a period of inactivity may take 50 seconds or longer.
 
+## 📸 Screenshots
+
+### Homepage
+![Homepage](screenshots/homepage.png)
+
+### Dark Mode
+![Dark Mode](screenshots/darkmode.png)
+
+### Property Details & Interactive Maps
+![Property Details](screenshots/property-details1.png)
+![Property Location and Reviews](screenshots/property-details2.png)
+
+### My Listings Dashboard
+![Dashboard](screenshots/dashboard.png)
+
+### Mobile Responsive Design
+<p align="center">
+  <img src="screenshots/mobile-view.png" width="320" alt="Mobile View">
+</p>
+
 ## ✨ Features
 
 ### Property Management
@@ -82,20 +102,21 @@ RestNest combines server-side rendering, RESTful architecture, authentication, c
 RestNest follows the Model-View-Controller (MVC) architectural pattern with modular routing, reusable middleware and centralized error handling.
 
 ```mermaid
-flowchart TD
-    A[Client Browser] --> B[Express.js Server]
-    B --> C[Routes and Middleware]
-    C --> D[Controllers]
-    D --> E[Mongoose Models]
-    E --> F[(MongoDB Atlas)]
-    D --> G[Cloudinary]
-    D --> H[Geoapify]
-    D --> I[EJS Templates]
+graph TD
+    A["Client Browser"] --> B["Express Server"]
+    B --> C["Routes and Middleware"]
+    C --> D["Controllers"]
+    D --> E["Mongoose Models"]
+    E --> F[("MongoDB Atlas")]
+    D --> G["Cloudinary"]
+    D --> H["Geoapify"]
+    D --> I["EJS Views"]
     I --> A
-    B --> J[Passport.js and Connect-Mongo]
+    B --> J["Authentication and Sessions"]
     J --> F
-    A --> K[Mapbox GL JS]
+    A --> K["Mapbox"]
 ```
+
 
 ## 📁 Project Structure
 
