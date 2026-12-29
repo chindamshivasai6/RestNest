@@ -1,52 +1,176 @@
-<nav class="navbar sticky-top navbar-expand-xl bg-body-tertiary border-bottom">
+<nav class="navbar sticky-top navbar-expand-xl bg-body-tertiary border-bottom restnest-navbar">
   <div class="container-fluid">
 
-    <a class="navbar-brand" href="/listings">
-      <img class="brand-mark" src="/img/restnest.svg" alt="" width="34" height="34"> <span>RestNest</span>
+    <!-- Brand -->
+    <a class="navbar-brand" href="/listings" aria-label="RestNest - Explore properties">
+      <img class="brand-mark" src="/img/restnest.svg" alt="" width="34" height="34">
+      <span>RestNest</span>
     </a>
 
-    <button
-      class="navbar-toggler"
-      type="button"
-      data-bs-toggle="collapse"
-      data-bs-target="#navbarNavAltMarkup"
-      aria-label="Toggle navigation"
-    >
-      <span class="navbar-toggler-icon"></span>
-    </button>
+    <div class="navbar-collapse restnest-navigation" id="navbarNavAltMarkup">
 
-    <div class="collapse navbar-collapse" id="navbarNavAltMarkup">
+      <!-- Desktop navigation -->
+      <div class="navbar-nav desktop-navigation">
+        <a class="nav-link explore-link" href="/listings">
+          <i class="bi bi-compass"></i> Explore
+        </a>
 
-      <!-- Left navigation -->
-      <div class="navbar-nav">
-        <a class="nav-link explore-link" href="/listings"><i class="bi bi-compass"></i> Explore</a>
-        <a class="nav-link add-listing-link" href="/listings/new"><i class="bi bi-plus-lg"></i> Add listing</a>
+        <a class="nav-link add-listing-link" href="/listings/new">
+          <i class="bi bi-plus-lg"></i> Add listing
+        </a>
       </div>
 
-      <form action="/listings" method="GET" class="nest-search" role="search">
-        <input name="q" value="<%= searchQuery %>" aria-label="Search destinations" placeholder="Search destinations" maxlength="120" />
+      <!-- Mobile search button -->
+      <button
+        type="button"
+        class="mobile-nav-action mobile-search-toggle"
+        id="mobile-search-toggle"
+        aria-label="Open search"
+        aria-expanded="false"
+        aria-controls="navbar-search"
+      >
+        <i class="bi bi-search"></i>
+      </button>
+
+      <!-- Mobile add listing button -->
+      <a
+        class="mobile-nav-action mobile-add-listing"
+        href="/listings/new"
+        aria-label="Add listing"
+        title="Add listing"
+      >
+        <i class="bi bi-plus-lg"></i>
+      </a>
+
+      <!-- Search form -->
+      <form
+        action="/listings"
+        method="GET"
+        class="nest-search"
+        id="navbar-search"
+        role="search"
+      >
+        <input
+          name="q"
+          value="<%= searchQuery %>"
+          aria-label="Search destinations"
+          placeholder="Search destinations"
+          maxlength="120"
+        />
+
         <input type="hidden" name="category" value="<%= activeCategory %>" />
         <input type="hidden" name="sort" value="<%= activeSort %>" />
-        <a class="search-clear" href="/listings?<%= new URLSearchParams({category:activeCategory,sort:activeSort}) %>" aria-label="Clear search" <%= searchQuery ? "" : "hidden" %>><i class="bi bi-x-lg"></i></a><button type="submit" aria-label="Search"><i class="bi bi-search"></i></button>
+
+        <a
+          class="search-clear"
+          href="/listings?<%= new URLSearchParams({category:activeCategory,sort:activeSort}) %>"
+          aria-label="Clear search"
+          <%= searchQuery ? "" : "hidden" %>
+        >
+          <i class="bi bi-x-lg"></i>
+        </a>
+
+        <button type="submit" aria-label="Search">
+          <i class="bi bi-search"></i>
+        </button>
       </form>
-      <button type="button" id="theme-toggle" class="theme-toggle" aria-label="Switch color theme" aria-pressed="false"><i class="bi bi-moon-stars"></i></button>
-      <!-- Right authentication section -->
+
+      <!-- Theme toggle -->
+      <button
+        type="button"
+        id="theme-toggle"
+        class="theme-toggle"
+        aria-label="Switch color theme"
+        aria-pressed="false"
+      >
+        <i class="bi bi-moon-stars"></i>
+      </button>
+
+      <!-- Authentication -->
       <div class="navbar-nav ms-auto auth-nav">
 
         <% if (!currUser) { %>
 
-          <a class="auth-login" href="/login">Log in</a>
+          <!-- Desktop authentication -->
+          <a class="auth-login desktop-auth" href="/login">
+            Log in
+          </a>
 
-          <a class="auth-signup" href="/signup">
+          <a class="auth-signup desktop-auth" href="/signup">
             Sign up
             <i class="fa-solid fa-arrow-right"></i>
           </a>
 
+          <!-- Mobile guest profile -->
+          <div class="dropdown profile-menu mobile-guest-menu">
+            <button
+              class="auth-profile dropdown-toggle"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Account menu"
+            >
+              <i class="bi bi-person"></i>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <span class="dropdown-header">Welcome to RestNest</span>
+              </li>
+              <li>
+                <a class="dropdown-item" href="/login">
+                  <i class="bi bi-box-arrow-in-right me-2"></i>Log in
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="/signup">
+                  <i class="bi bi-person-plus me-2"></i>Sign up
+                </a>
+              </li>
+            </ul>
+          </div>
+
         <% } else { %>
 
+          <!-- Logged-in profile -->
           <div class="dropdown profile-menu">
-            <button class="auth-profile dropdown-toggle" type="button" data-bs-toggle="dropdown" aria-expanded="false"><span class="profile-avatar"><%= currUser.username.charAt(0).toUpperCase() %></span><span><%= currUser.username %></span></button>
-            <ul class="dropdown-menu dropdown-menu-end"><li><span class="dropdown-header">Your account</span></li><li><a class="dropdown-item" href="/listings/my-listings"><i class="bi bi-grid me-2"></i>My listings</a></li><li><a class="dropdown-item" href="/listings/new"><i class="bi bi-plus-lg me-2"></i>Create listing</a></li><li><hr class="dropdown-divider"></li><li><a class="dropdown-item" href="/logout"><i class="bi bi-box-arrow-right me-2"></i>Log out</a></li></ul>
+            <button
+              class="auth-profile dropdown-toggle"
+              type="button"
+              data-bs-toggle="dropdown"
+              aria-expanded="false"
+              aria-label="Your account"
+            >
+              <span class="profile-avatar">
+                <%= currUser.username.charAt(0).toUpperCase() %>
+              </span>
+
+              <span class="profile-username">
+                <%= currUser.username %>
+              </span>
+            </button>
+
+            <ul class="dropdown-menu dropdown-menu-end">
+              <li>
+                <span class="dropdown-header">Your account</span>
+              </li>
+              <li>
+                <a class="dropdown-item" href="/listings/my-listings">
+                  <i class="bi bi-grid me-2"></i>My listings
+                </a>
+              </li>
+              <li>
+                <a class="dropdown-item" href="/listings/new">
+                  <i class="bi bi-plus-lg me-2"></i>Create listing
+                </a>
+              </li>
+              <li><hr class="dropdown-divider"></li>
+              <li>
+                <a class="dropdown-item" href="/logout">
+                  <i class="bi bi-box-arrow-right me-2"></i>Log out
+                </a>
+              </li>
+            </ul>
           </div>
 
         <% } %>

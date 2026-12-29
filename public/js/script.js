@@ -49,3 +49,60 @@
   for(const form of document.querySelectorAll('.needs-validation')) form.addEventListener('submit',event=>{if(event.defaultPrevented || !form.checkValidity())return; const button=form.querySelector('button[type="submit"]');if(button){button.disabled=true;button.setAttribute('aria-busy','true');}});
   window.addEventListener('pageshow',()=>{for(const button of document.querySelectorAll('button[aria-busy="true"]')){button.disabled=false;button.removeAttribute('aria-busy');}});
 })();
+
+// Mobile expandable search
+(() => {
+    const toggle = document.getElementById("mobile-search-toggle");
+    const search = document.getElementById("navbar-search");
+
+    if (!toggle || !search) return;
+
+    const input = search.querySelector('input[name="q"]');
+    const icon = toggle.querySelector("i");
+    const mobile = window.matchMedia("(max-width: 1199.98px)");
+
+    function setSearch(open, focusInput = false) {
+        search.classList.toggle("is-open", open);
+
+        toggle.setAttribute("aria-expanded", String(open));
+        toggle.setAttribute(
+            "aria-label",
+            open ? "Close search" : "Open search"
+        );
+
+        icon.className = open
+            ? "bi bi-x-lg"
+            : "bi bi-search";
+
+        if (open && focusInput) {
+            input?.focus();
+        }
+    }
+
+    toggle.addEventListener("click", () => {
+        const isOpen = search.classList.contains("is-open");
+        setSearch(!isOpen, !isOpen);
+    });
+
+    // Keep active search queries visible
+    if (mobile.matches && input?.value.trim()) {
+        setSearch(true);
+    }
+
+    // Close search when Escape is pressed
+    document.addEventListener("keydown", (event) => {
+        if (
+            event.key === "Escape" &&
+            mobile.matches &&
+            search.classList.contains("is-open")
+        ) {
+            setSearch(false);
+            toggle.focus();
+        }
+    });
+
+    // Handle desktop/mobile resizing
+    mobile.addEventListener("change", (event) => {
+        setSearch(event.matches && Boolean(input?.value.trim()));
+    });
+})();
